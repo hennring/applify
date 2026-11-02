@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from fastapi.testclient import TestClient
 
 from applify.sources.base import JobPosting
@@ -178,6 +180,23 @@ def test_city_filter_and_suggestions(api: TestClient, fake_source: FakeSource) -
     # Hidden jobs are not offered, except for the hidden list itself.
     assert suggest(q="halle") == []
     assert suggest(q="halle", excluded=True) == [{"name": "Halle (Saale)", "jobs": 1}]
+
+
+def test_remote_filter(api: TestClient, fake_source: FakeSource) -> None:
+    fake_source.postings = {
+        "Fullstack Entwickler": [
+            posting("1", "Fullstack Entwickler Vor Ort"),
+            replace(posting("2", "Fullstack Entwickler Hybrid"), remote_type="hybrid"),
+            replace(posting("3", "Fullstack Entwickler Remote"), remote_type="remote"),
+        ]
+    }
+    api.put("/api/profile", json=PROFILE)
+    api.post("/api/runs")
+
+    assert api.get("/api/matches").json()["total"] == 3
+    page = api.get("/api/matches", params={"remote": True}).json()
+    assert page["total"] == 2
+    assert {m["job"]["remote_type"] for m in page["items"]} == {"hybrid", "remote"}
 
 
 def test_unknown_match(api: TestClient) -> None:

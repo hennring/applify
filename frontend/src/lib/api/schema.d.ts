@@ -267,7 +267,7 @@ export interface paths {
 		 *
 		 *     min_population (inclusive) and max_population (exclusive) keep jobs in towns of that size;
 		 *     unknown places and remote-only jobs drop out. city keeps jobs in that town, by the name
-		 *     /matches/cities suggests.
+		 *     /matches/cities suggests. remote keeps jobs that offer remote work, fully or hybrid.
 		 */
 		get: operations['list_matches_api_matches_get'];
 		put?: never;
@@ -2709,6 +2709,7 @@ export interface operations {
 				min_population?: number | null;
 				max_population?: number | null;
 				city?: string | null;
+				remote?: boolean;
 				limit?: number;
 				offset?: number;
 			};

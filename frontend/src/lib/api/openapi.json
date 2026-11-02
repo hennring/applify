@@ -605,7 +605,7 @@
 			"get": {
 				"tags": ["matches"],
 				"summary": "List Matches",
-				"description": "Ranked list (F11); hidden jobs only with excluded=true, each with its reason.\n\nmin_population (inclusive) and max_population (exclusive) keep jobs in towns of that size;\nunknown places and remote-only jobs drop out. city keeps jobs in that town, by the name\n/matches/cities suggests.",
+				"description": "Ranked list (F11); hidden jobs only with excluded=true, each with its reason.\n\nmin_population (inclusive) and max_population (exclusive) keep jobs in towns of that size;\nunknown places and remote-only jobs drop out. city keeps jobs in that town, by the name\n/matches/cities suggests. remote keeps jobs that offer remote work, fully or hybrid.",
 				"operationId": "list_matches_api_matches_get",
 				"parameters": [
 					{
@@ -700,6 +700,16 @@
 								}
 							],
 							"title": "City"
+						}
+					},
+					{
+						"name": "remote",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "boolean",
+							"default": false,
+							"title": "Remote"
 						}
 					},
 					{

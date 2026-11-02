@@ -68,6 +68,7 @@
 			filters.minScore && `score=${filters.minScore}`,
 			filters.townSize && `einwohner=${filters.townSize.key}`,
 			filters.city && `stadt=${encodeURIComponent(filters.city)}`,
+			filters.remote && 'remote=1',
 			jobId !== null && `stelle=${jobId}`
 		].filter(Boolean);
 		return `${resolve('/')}${parts.length ? `?${parts.join('&')}` : ''}`;
@@ -159,6 +160,7 @@
 					min_population: data.filters.townSize?.min,
 					max_population: data.filters.townSize?.max,
 					city: data.filters.city ?? undefined,
+					remote: data.filters.remote,
 					limit: JOB_PAGE_SIZE,
 					offset: matches.length
 				}
@@ -181,6 +183,7 @@
 		minScore?: number;
 		townSize?: TownSize | null;
 		city?: string | null;
+		remote?: boolean;
 	}) {
 		const next = { ...data.filters };
 		if (changes.neu !== undefined) next.onlyNew = changes.neu;
@@ -189,6 +192,7 @@
 		if (changes.minScore !== undefined) next.minScore = changes.minScore;
 		if (changes.townSize !== undefined) next.townSize = changes.townSize;
 		if (changes.city !== undefined) next.city = changes.city;
+		if (changes.remote !== undefined) next.remote = changes.remote;
 		more = [];
 		// Same route, only the query string changes; an open panel stays open.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
@@ -435,6 +439,17 @@
 				excluded={data.filters.excluded}
 				onchange={(city) => setFilter({ city })}
 			/>
+			<div class="segmented">
+				<button
+					type="button"
+					class="remote"
+					class:on={data.filters.remote}
+					aria-pressed={data.filters.remote}
+					title="Nur Stellen, die Remote-Arbeit anbieten: voll remote oder hybrid"
+					onclick={() => setFilter({ remote: !data.filters.remote })}
+					><Icon name="house" size={15} /> Remote</button
+				>
+			</div>
 			<span class="muted">{data.matches.total} Stellen</span>
 			{#if data.matches.new}
 				<button type="button" class="seen" onclick={markAllSeen}
@@ -517,7 +532,7 @@
 			{/if}
 		{:else}
 			<p class="muted">
-				{data.filters.minScore || data.filters.townSize || data.filters.city
+				{data.filters.minScore || data.filters.townSize || data.filters.city || data.filters.remote
 					? 'Keine Stellen für diese Filter.'
 					: data.filters.onlyNew
 						? 'Keine neuen Stellen.'
@@ -589,6 +604,7 @@
 	.runhead span,
 	.errors summary,
 	.reason,
+	.remote,
 	.seen {
 		display: inline-flex;
 		align-items: center;

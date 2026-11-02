@@ -9,7 +9,8 @@ export const load: PageLoad = async ({ fetch, url }) => {
 		sort: url.searchParams.get('sort') === 'datum' ? ('date' as const) : ('score' as const),
 		minScore: choice<number>(url.searchParams.get('score'), MIN_SCORES, 0),
 		townSize: TOWN_SIZES.find((t) => t.key === url.searchParams.get('einwohner')) ?? null,
-		city: url.searchParams.get('stadt')
+		city: url.searchParams.get('stadt'),
+		remote: url.searchParams.get('remote') === '1'
 	};
 	const [health, run, matches] = await Promise.all([
 		api.GET('/api/health', { fetch }),
@@ -25,6 +26,7 @@ export const load: PageLoad = async ({ fetch, url }) => {
 					min_population: filters.townSize?.min,
 					max_population: filters.townSize?.max,
 					city: filters.city ?? undefined,
+					remote: filters.remote,
 					limit: JOB_PAGE_SIZE
 				}
 			}

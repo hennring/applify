@@ -95,6 +95,7 @@ def list_matches(
     min_population: Annotated[int | None, Query(ge=0)] = None,
     max_population: Annotated[int | None, Query(ge=1)] = None,
     city: Annotated[str | None, Query(max_length=100)] = None,
+    remote: bool = False,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> MatchPage:
@@ -102,7 +103,7 @@ def list_matches(
 
     min_population (inclusive) and max_population (exclusive) keep jobs in towns of that size;
     unknown places and remote-only jobs drop out. city keeps jobs in that town, by the name
-    /matches/cities suggests.
+    /matches/cities suggests. remote keeps jobs that offer remote work, fully or hybrid.
     """
     base = select(JobMatch).where(JobMatch.user_id == user_id)
     visible = base.where(
@@ -121,6 +122,10 @@ def list_matches(
         visible = visible.where(JobMatch.job_id.in_(towns))
     if city:
         visible = visible.where(JobMatch.job_id.in_(select(Job.id).where(any_(Job.cities) == city)))
+    if remote:
+        visible = visible.where(
+            JobMatch.job_id.in_(select(Job.id).where(Job.remote_type.in_(("hybrid", "remote"))))
+        )
 
     def count(query: Select[Any]) -> int:
         return session.scalar(select(func.count()).select_from(query.subquery())) or 0
