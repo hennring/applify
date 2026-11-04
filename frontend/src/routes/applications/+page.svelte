@@ -3,5 +3,5 @@
 </script>
 
 <Placeholder title="Bewerbungen" milestone="M5"
-	>Bewerbungen mit Status, Anschreiben-Editor, Paket-Download und Kopierhilfe.</Placeholder
+	>Bewerbungen mit Status, Paket-Download und Kopierhilfe.</Placeholder
 >

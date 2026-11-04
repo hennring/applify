@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from applify.services.pdf_text import clean_text, decode_text_file, extract_pdf_text
+from applify.services.pdf_text import clean_text, extract_pdf_text
 from tests.pdf_util import make_pdf
 
 
@@ -22,11 +22,6 @@ def test_broken_pdf_returns_empty(tmp_path: Path) -> None:
     path = tmp_path / "broken.pdf"
     path.write_bytes(b"%PDF-1.4 garbage")
     assert extract_pdf_text(path) == ""
-
-
-def test_decode_text_file_handles_windows_encoding() -> None:
-    assert decode_text_file("Grüße".encode("cp1252")) == "Grüße"
-    assert decode_text_file("﻿Grüße".encode()) == "Grüße"
 
 
 def test_clean_text_collapses_blank_lines() -> None:

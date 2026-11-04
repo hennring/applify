@@ -2124,7 +2124,7 @@
 				"properties": {
 					"type": {
 						"type": "string",
-						"enum": ["cv", "certificate", "sample_letter"],
+						"enum": ["cv", "certificate"],
 						"title": "Type"
 					},
 					"file": {
@@ -2773,7 +2773,7 @@
 					},
 					"type": {
 						"type": "string",
-						"enum": ["cv", "certificate", "sample_letter"],
+						"enum": ["cv", "certificate"],
 						"title": "Type"
 					},
 					"filename": {
@@ -4188,19 +4188,6 @@
 						"title": "Preferred Companies",
 						"default": []
 					},
-					"tone": {
-						"type": "string",
-						"title": "Tone",
-						"default": ""
-					},
-					"cover_letter_bullets": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array",
-						"title": "Cover Letter Bullets",
-						"default": []
-					},
 					"contact": {
 						"$ref": "#/components/schemas/Contact-Input",
 						"default": {
@@ -4319,19 +4306,6 @@
 						"title": "Preferred Companies",
 						"default": []
 					},
-					"tone": {
-						"type": "string",
-						"title": "Tone",
-						"default": ""
-					},
-					"cover_letter_bullets": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array",
-						"title": "Cover Letter Bullets",
-						"default": []
-					},
 					"contact": {
 						"$ref": "#/components/schemas/Contact-Output",
 						"default": {
@@ -4370,8 +4344,6 @@
 					"exclude_keywords",
 					"exclude_companies",
 					"preferred_companies",
-					"tone",
-					"cover_letter_bullets",
 					"contact",
 					"experience",
 					"education"

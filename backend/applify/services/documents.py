@@ -6,23 +6,20 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from applify.db.models import Document
-from applify.services.pdf_text import decode_text_file, extract_pdf_text
+from applify.services.pdf_text import extract_pdf_text
 
-DocumentType = Literal["cv", "certificate", "sample_letter"]
+DocumentType = Literal["cv", "certificate"]
 
 
 class UploadError(ValueError):
     pass
 
 
-def detect_kind(doc_type: DocumentType, filename: str, data: bytes) -> tuple[str, str]:
-    """Return (content type, file suffix). Only PDFs, plus plain text for sample letters."""
+def detect_kind(data: bytes) -> tuple[str, str]:
+    """Return (content type, file suffix). Only PDFs are accepted."""
     if data.startswith(b"%PDF-"):
         return "application/pdf", ".pdf"
-    if doc_type == "sample_letter" and filename.lower().endswith(".txt"):
-        return "text/plain", ".txt"
-    allowed = "PDF oder TXT" if doc_type == "sample_letter" else "PDF"
-    raise UploadError(f"Dateityp nicht unterstützt, erlaubt: {allowed}")
+    raise UploadError("Dateityp nicht unterstützt, erlaubt: PDF")
 
 
 def store_document(
@@ -33,13 +30,13 @@ def store_document(
     filename: str,
     data: bytes,
 ) -> Document:
-    content_type, suffix = detect_kind(doc_type, filename, data)
+    content_type, suffix = detect_kind(data)
     relative = Path(str(user_id)) / "documents" / f"{uuid.uuid4().hex}{suffix}"
     target = data_dir / relative
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
 
-    text = extract_pdf_text(target) if suffix == ".pdf" else decode_text_file(data)
+    text = extract_pdf_text(target)
     document = Document(
         user_id=user_id,
         type=doc_type,

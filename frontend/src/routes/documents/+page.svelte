@@ -21,12 +21,6 @@
 			title: 'Zeugnisse',
 			hint: 'PDFs, werden dem Bewerbungspaket beigelegt.',
 			accept: '.pdf,application/pdf'
-		},
-		{
-			type: 'sample_letter',
-			title: 'Beispielanschreiben',
-			hint: 'Optional, PDF oder TXT. Dient als Stilvorlage für generierte Anschreiben.',
-			accept: '.pdf,.txt,application/pdf,text/plain'
 		}
 	];
 

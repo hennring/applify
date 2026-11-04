@@ -409,23 +409,6 @@
 					</label>
 				</div>
 			</section>
-
-			<section class="card">
-				<h2><Icon name="pen-line" size={22} /> Anschreiben</h2>
-				<div class="stack">
-					<label
-						>Ton
-						<input
-							bind:value={profile.tone}
-							placeholder="z. B. freundlich, direkt, ohne Floskeln"
-						/>
-					</label>
-					<label
-						>Feste Stichpunkte (kommen in jedes Anschreiben)
-						<ChipInput bind:items={profile.cover_letter_bullets} label="Stichpunkte" />
-					</label>
-				</div>
-			</section>
 		</div>
 	</fieldset>
 </form>

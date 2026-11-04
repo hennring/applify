@@ -736,7 +736,7 @@ export interface components {
 			 * Type
 			 * @enum {string}
 			 */
-			type: 'cv' | 'certificate' | 'sample_letter';
+			type: 'cv' | 'certificate';
 			/** File */
 			file: string;
 		};
@@ -1036,7 +1036,7 @@ export interface components {
 			 * Type
 			 * @enum {string}
 			 */
-			type: 'cv' | 'certificate' | 'sample_letter';
+			type: 'cv' | 'certificate';
 			/** Filename */
 			filename: string;
 			/** Content Type */
@@ -1556,16 +1556,6 @@ export interface components {
 			 */
 			preferred_companies: string[];
 			/**
-			 * Tone
-			 * @default
-			 */
-			tone: string;
-			/**
-			 * Cover Letter Bullets
-			 * @default []
-			 */
-			cover_letter_bullets: string[];
-			/**
 			 * @default {
 			 *       "name": "",
 			 *       "email": "",
@@ -1632,16 +1622,6 @@ export interface components {
 			 * @default []
 			 */
 			preferred_companies: string[];
-			/**
-			 * Tone
-			 * @default
-			 */
-			tone: string;
-			/**
-			 * Cover Letter Bullets
-			 * @default []
-			 */
-			cover_letter_bullets: string[];
 			/**
 			 * @default {
 			 *       "name": "",

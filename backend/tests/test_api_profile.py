@@ -21,8 +21,6 @@ FULL_PROFILE: dict[str, Any] = {
     "exclude_keywords": ["Zeitarbeit", ""],
     "exclude_companies": [],
     "preferred_companies": ["Pixelwerk"],
-    "tone": "freundlich, direkt",
-    "cover_letter_bullets": ["Ich arbeite gern im Team"],
     "contact": {"name": "Lena", "email": "lena@example.org", "phone": "", "address": ""},
     "experience": [{"employer": "Pixelwerk", "role": "Dev", "start": "2023-04", "current": True}],
     "education": [],

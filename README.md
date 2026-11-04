@@ -1,9 +1,8 @@
 # Applify
 
 A personal job application assistant that runs entirely on your own machine. Applify
-searches German job sources daily, ranks every posting against your profile with an
-explainable score, and (from milestone M6 on) drafts a tailored cover letter with a local
-LLM.
+searches German job sources daily and ranks every posting against your profile with an
+explainable score.
 
 No personal data leaves your machine: requests to job sources carry only search terms and
 places, your CV is read by a local model via [Ollama](https://ollama.com), and nothing is
@@ -153,7 +152,7 @@ Settings are read from environment variables (or `backend/.env`) with the prefix
 |---|---|---|
 | `APPLIFY_DATABASE_URL` | `postgresql+psycopg://applify:applify@127.0.0.1:5432/applify` | Database connection |
 | `APPLIFY_OLLAMA_URL` | `http://127.0.0.1:11434` | Ollama API |
-| `APPLIFY_OLLAMA_MODEL` | `qwen3:14b` | Model for CV extraction and cover letters |
+| `APPLIFY_OLLAMA_MODEL` | `qwen3:14b` | Model for CV extraction |
 | `APPLIFY_HTTP_CONTACT` | – | Contact for the User-Agent; the value under *Einstellungen* takes precedence |
 | `APPLIFY_HTTP_INTERVAL` | `1.0` | Seconds between two requests to the same host |
 | `APPLIFY_HTTP_IPV4_ONLY` | `true` | Avoids long connect timeouts on networks without IPv6 |
@@ -201,8 +200,8 @@ Job portals such as StepStone, Indeed or LinkedIn are not scraped.
 
 Milestones M0–M4 (profile, CV extraction, job sources, matching, company discovery)
 M5 (market analysis with an ELT pipeline and dashboard) and M5.1 (more tabs: profile fit,
-employers, regions, dynamics, data quality) are implemented. Open: M6 (cover
-letter and application package) and M7 (polish).
+employers, regions, dynamics, data quality) are implemented. Open: M6
+(applications and package) and M7 (polish).
 
 ## License
 

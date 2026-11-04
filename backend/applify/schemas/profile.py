@@ -75,8 +75,6 @@ class ProfileData(Schema):
     exclude_keywords: list[str] = []
     exclude_companies: list[str] = []
     preferred_companies: list[str] = []
-    tone: str = ""
-    cover_letter_bullets: list[str] = []
     contact: Contact = Contact()
     experience: list[Station] = []
     education: list[Education] = []

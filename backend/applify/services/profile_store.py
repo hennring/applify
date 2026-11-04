@@ -49,7 +49,6 @@ def normalize_profile(data: ProfileData, taxonomy: SkillTaxonomy) -> ProfileData
             "exclude_keywords": _clean_list(data.exclude_keywords),
             "exclude_companies": _clean_list(data.exclude_companies),
             "preferred_companies": _clean_list(data.preferred_companies),
-            "cover_letter_bullets": _clean_list(data.cover_letter_bullets),
         }
     )
 
@@ -83,8 +82,6 @@ def load_profile(session: Session, user_id: int) -> ProfileData:
         exclude_keywords=row.exclude_keywords,
         exclude_companies=row.exclude_companies,
         preferred_companies=row.preferred_companies,
-        tone=row.tone,
-        cover_letter_bullets=row.cover_letter_bullets,
         contact=Contact.model_validate(row.contact),
         experience=[Station.model_validate(s) for s in row.experience],
         education=[Education.model_validate(e) for e in row.education],
@@ -105,8 +102,6 @@ def save_profile(session: Session, user_id: int, data: ProfileData) -> ProfileDa
     row.exclude_keywords = data.exclude_keywords
     row.exclude_companies = data.exclude_companies
     row.preferred_companies = data.preferred_companies
-    row.tone = data.tone
-    row.cover_letter_bullets = data.cover_letter_bullets
     row.contact = data.contact.model_dump()
     row.experience = [s.model_dump() for s in data.experience]
     row.education = [e.model_dump() for e in data.education]

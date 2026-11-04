@@ -90,8 +90,7 @@ export const runStatusLabels: Record<string, string> = {
 
 export const documentTypeLabels: Labels<Schemas['DocumentOut']['type']> = {
 	cv: 'Lebenslauf',
-	certificate: 'Zeugnis',
-	sample_letter: 'Beispielanschreiben'
+	certificate: 'Zeugnis'
 };
 
 export const changeFieldLabels: Labels<Schemas['ChangeItem']['field']> = {

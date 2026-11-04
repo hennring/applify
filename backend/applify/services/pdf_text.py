@@ -24,15 +24,6 @@ def extract_pdf_text(path: Path) -> str:
     return clean_text(text)
 
 
-def decode_text_file(data: bytes) -> str:
-    for encoding in ("utf-8-sig", "cp1252"):
-        try:
-            return clean_text(data.decode(encoding))
-        except UnicodeDecodeError:
-            continue
-    return clean_text(data.decode("utf-8", errors="replace"))
-
-
 def clean_text(text: str) -> str:
     text = text.replace("\r\n", "\n").replace("\x00", "")
     text = re.sub(r"[ \t]+\n", "\n", text)

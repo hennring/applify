@@ -69,12 +69,6 @@ def test_scanned_cv_cannot_be_extracted(api: TestClient) -> None:
     assert "gescannt" in response.json()["detail"]
 
 
-def test_sample_letter_may_be_text(api: TestClient) -> None:
-    doc = upload(api, "sample_letter", "Anschreiben.txt", b"Sehr geehrte Damen")
-    assert doc["content_type"] == "text/plain"
-    assert doc["has_text"]
-
-
 def test_rejects_non_pdf(api: TestClient) -> None:
     response = api.post("/api/documents", data={"type": "cv"}, files={"file": ("cv.txt", b"hello")})
     assert response.status_code == 422

@@ -32,7 +32,7 @@ class Document(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    type: Mapped[str] = mapped_column(String(20))  # cv / certificate / sample_letter
+    type: Mapped[str] = mapped_column(String(20))  # cv / certificate
     filename: Mapped[str] = mapped_column(String(255))
     path: Mapped[str] = mapped_column(String(500))
     content_type: Mapped[str] = mapped_column(String(100))
@@ -58,8 +58,6 @@ class Profile(Base):
     exclude_keywords: Mapped[list[str]] = mapped_column(ARRAY(String), server_default="{}")
     exclude_companies: Mapped[list[str]] = mapped_column(ARRAY(String), server_default="{}")
     preferred_companies: Mapped[list[str]] = mapped_column(ARRAY(String), server_default="{}")
-    tone: Mapped[str] = mapped_column(Text, server_default="")
-    cover_letter_bullets: Mapped[list[str]] = mapped_column(ARRAY(String), server_default="{}")
     contact: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
     experience: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default="[]")
     education: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default="[]")
