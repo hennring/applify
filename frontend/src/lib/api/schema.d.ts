@@ -734,9 +734,9 @@ export interface components {
 		Body_upload_document_api_documents_post: {
 			/**
 			 * Type
-			 * @enum {string}
+			 * @constant
 			 */
-			type: 'cv' | 'certificate';
+			type: 'cv';
 			/** File */
 			file: string;
 		};
@@ -1034,9 +1034,9 @@ export interface components {
 			id: number;
 			/**
 			 * Type
-			 * @enum {string}
+			 * @constant
 			 */
-			type: 'cv' | 'certificate';
+			type: 'cv';
 			/** Filename */
 			filename: string;
 			/** Content Type */

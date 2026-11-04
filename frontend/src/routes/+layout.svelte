@@ -14,7 +14,6 @@
 		{ href: '/coverage', label: 'Abdeckung' },
 		{ href: '/market', label: 'Marktanalyse' },
 		{ href: '/profile', label: 'Profil' },
-		{ href: '/documents', label: 'Dokumente' },
 		{ href: '/settings', label: 'Einstellungen' }
 	] as const;
 

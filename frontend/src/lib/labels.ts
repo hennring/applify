@@ -88,11 +88,6 @@ export const runStatusLabels: Record<string, string> = {
 	canceled: 'abgebrochen'
 };
 
-export const documentTypeLabels: Labels<Schemas['DocumentOut']['type']> = {
-	cv: 'Lebenslauf',
-	certificate: 'Zeugnis'
-};
-
 export const changeFieldLabels: Labels<Schemas['ChangeItem']['field']> = {
 	contact: 'Kontakt',
 	seniority_years: 'Berufserfahrung',

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from applify.db.models import Document
 from applify.services.pdf_text import extract_pdf_text
 
-DocumentType = Literal["cv", "certificate"]
+DocumentType = Literal["cv"]
 
 
 class UploadError(ValueError):
@@ -54,6 +54,30 @@ def store_document(
 def delete_document(session: Session, data_dir: Path, document: Document) -> None:
     (data_dir / document.path).unlink(missing_ok=True)
     session.delete(document)
+
+
+def delete_older_cvs(session: Session, data_dir: Path, user_id: int, keep_id: int) -> None:
+    """Only the latest CV is kept: a new upload replaces the previous ones."""
+    older = session.scalars(
+        select(Document).where(
+            Document.user_id == user_id, Document.type == "cv", Document.id != keep_id
+        )
+    )
+    for document in older:
+        delete_document(session, data_dir, document)
+
+
+def cv_extraction_running(session: Session, user_id: int) -> bool:
+    return (
+        session.scalar(
+            select(Document.id).where(
+                Document.user_id == user_id,
+                Document.type == "cv",
+                Document.extraction_status == "running",
+            )
+        )
+        is not None
+    )
 
 
 def get_document(session: Session, user_id: int, document_id: int) -> Document | None:

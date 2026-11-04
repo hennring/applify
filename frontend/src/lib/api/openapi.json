@@ -2124,7 +2124,7 @@
 				"properties": {
 					"type": {
 						"type": "string",
-						"enum": ["cv", "certificate"],
+						"const": "cv",
 						"title": "Type"
 					},
 					"file": {
@@ -2773,7 +2773,7 @@
 					},
 					"type": {
 						"type": "string",
-						"enum": ["cv", "certificate"],
+						"const": "cv",
 						"title": "Type"
 					},
 					"filename": {

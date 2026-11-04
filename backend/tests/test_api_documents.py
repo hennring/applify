@@ -53,11 +53,20 @@ def test_failed_extraction_is_reported(api: TestClient, fake_llm: FakeLLM) -> No
     assert doc["extraction_error"] == "Ollama weg"
 
 
-def test_certificate_is_not_extracted(api: TestClient, fake_llm: FakeLLM) -> None:
-    doc = upload(api, "certificate", "Zeugnis.pdf", CV_PDF)
-    assert doc["extraction_status"] == "none"
-    assert fake_llm.calls == []
-    assert api.post(f"/api/documents/{doc['id']}/extract").status_code == 409
+def test_new_cv_replaces_the_old_one(api: TestClient, fake_llm: FakeLLM, tmp_path: Path) -> None:
+    fake_llm.result = LLM_RESULT
+    old = upload(api, "cv", "alt.pdf", CV_PDF)
+    new = upload(api, "cv", "neu.pdf", CV_PDF)
+    assert [d["id"] for d in api.get("/api/documents").json()] == [new["id"]]
+    assert api.get(f"/api/documents/{old['id']}").status_code == 404
+    assert len(list(tmp_path.glob("1/documents/*.pdf"))) == 1
+
+
+def test_only_cvs_are_accepted(api: TestClient) -> None:
+    response = api.post(
+        "/api/documents", data={"type": "certificate"}, files={"file": ("z.pdf", CV_PDF)}
+    )
+    assert response.status_code == 422
 
 
 def test_scanned_cv_cannot_be_extracted(api: TestClient) -> None:
@@ -76,11 +85,12 @@ def test_rejects_non_pdf(api: TestClient) -> None:
 
 
 def test_list_download_and_delete(api: TestClient, tmp_path: Path) -> None:
-    doc = upload(api, "certificate", "Zeugnis.pdf", CV_PDF)
+    scan = make_pdf([])  # no text, so no extraction starts
+    doc = upload(api, "cv", "Lebenslauf.pdf", scan)
     assert [d["id"] for d in api.get("/api/documents").json()] == [doc["id"]]
 
     file = api.get(f"/api/documents/{doc['id']}/file")
-    assert file.content == CV_PDF
+    assert file.content == scan
     assert file.headers["content-type"] == "application/pdf"
     stored = list(tmp_path.glob("1/documents/*.pdf"))
     assert len(stored) == 1

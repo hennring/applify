@@ -3,6 +3,7 @@ from typing import Any
 from fastapi.testclient import TestClient
 
 from tests.conftest import FakeLLM
+from tests.pdf_util import make_pdf
 from tests.test_api_documents import CV_PDF, LLM_RESULT, upload
 
 FULL_PROFILE: dict[str, Any] = {
@@ -118,6 +119,6 @@ def test_extraction_fills_profile_but_keeps_conflicts_as_changes(
 
 
 def test_cv_changes_for_unfinished_extraction(api: TestClient) -> None:
-    doc = upload(api, "certificate", "z.pdf", CV_PDF)
+    doc = upload(api, "cv", "scan.pdf", make_pdf([]))
     response = api.get("/api/profile/cv-changes", params={"document_id": doc["id"]})
     assert response.status_code == 409

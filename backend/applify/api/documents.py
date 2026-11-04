@@ -16,7 +16,9 @@ from applify.services.cv_jobs import SessionFactory, run_cv_extraction
 from applify.services.documents import (
     DocumentType,
     UploadError,
+    cv_extraction_running,
     delete_document,
+    delete_older_cvs,
     get_document,
     store_document,
 )
@@ -111,15 +113,19 @@ async def upload_document(
         raise HTTPException(
             status.HTTP_413_CONTENT_TOO_LARGE, f"Datei größer als {settings.max_upload_mb} MB"
         )
+    # The running job would write into a CV that the new upload deletes.
+    if cv_extraction_running(session, user_id):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Der Lebenslauf wird gerade ausgelesen")
     try:
         document = store_document(
             session, settings.data_dir, user_id, type, file.filename or "", data
         )
     except UploadError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    delete_older_cvs(session, settings.data_dir, user_id, document.id)
     session.commit()
     # F2: a new CV is read right away.
-    if document.type == "cv" and document.extracted_text:
+    if document.extracted_text:
         extraction.start(session, document)
     return DocumentOut.of(document)
 
@@ -155,8 +161,6 @@ def extract_document(
     document_id: int, session: SessionDep, user_id: UserDep, extraction: ExtractionDep
 ) -> DocumentOut:
     document = _get_or_404(session, user_id, document_id)
-    if document.type != "cv":
-        raise HTTPException(status.HTTP_409_CONFLICT, "Nur Lebensläufe werden ausgelesen")
     if not document.extracted_text:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,

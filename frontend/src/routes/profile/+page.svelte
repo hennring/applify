@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import { api, errorMessage, type Schemas } from '#lib/api/client.ts';
 	import ChipInput from '#lib/components/ChipInput.svelte';
 	import ChipList from '#lib/components/ChipList.svelte';
+	import CvCard from '#lib/components/CvCard.svelte';
 	import CvChangesPanel from '#lib/components/CvChangesPanel.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import SectionHead from '#lib/components/SectionHead.svelte';
@@ -109,28 +109,16 @@
 			><Icon name={message.kind === 'ok' ? 'circle-check' : 'circle-alert'} size={16} />
 			{message.text}</span
 		>{/if}
-	<a class="upload" href={resolve('/documents')}><Icon name="upload" size={16} /> Lebenslauf</a>
 </div>
 
-{#if data.extracting}
-	<p class="card banner">
-		<Icon name="loader" class="spin" />
-		Lebenslauf wird gerade ausgelesen … Die Angaben werden danach automatisch eingetragen.
-	</p>
-{:else if data.changes && data.changes.changes.length}
+<CvCard cv={data.cv} />
+
+{#if !data.extracting && data.changes && data.changes.changes.length}
 	<CvChangesPanel
 		changes={data.changes}
 		disabledReason={dirty ? 'Erst die Änderungen speichern.' : null}
 		onapply={applyChanges}
 	/>
-{:else if !data.changes}
-	<p class="card banner muted">
-		<Icon name="file-text" />
-		<span
-			>Tipp: <a href={resolve('/documents')}>Lebenslauf hochladen</a>, dann wird das Profil
-			automatisch ausgefüllt.</span
-		>
-	</p>
 {/if}
 
 <form
@@ -427,19 +415,6 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-	}
-	.upload {
-		margin-left: auto;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		color: var(--accent);
-		text-decoration: none;
-	}
-	.banner {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
 	}
 	.layout {
 		display: grid;

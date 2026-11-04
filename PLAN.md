@@ -1,6 +1,6 @@
 # Applify – Projektplan
 
-> Persönlicher Bewerbungsassistent: findet täglich passende Stellen, bewertet sie gegen das eigene Profil und erzeugt auf Zusage ein fertiges Bewerbungspaket.
+> Persönlicher Bewerbungsassistent: findet täglich passende Stellen, bewertet sie nachvollziehbar gegen das eigene Profil und zeigt, was der Markt verlangt.
 
 Stand: 27.10.2026 · Status: M0–M3 umgesetzt, M4 umgesetzt (Abnahme offen: ≥ 50 Firmen mit Feed, Abdeckungsmessung), M5 umgesetzt (Abnahme offen: Seniorität ≥ 80 % braucht den LLM-Fallback), M5.1 umgesetzt (Abnahme offen: Sichtprüfung im Browser; Dynamik braucht einige Wochen Historie)
 
@@ -13,7 +13,7 @@ Stand: 27.10.2026 · Status: M0–M3 umgesetzt, M4 umgesetzt (Abnahme offen: ≥
 | **MVP-Nutzer** | Eine Person (Entwickler selbst), lokal auf Windows 11 |
 | **Perspektive** | Später Mehrnutzer-Produkt, gehostet, mit automatischem Zeitplan – Architektur bereitet das vor, MVP baut es nicht |
 | **Budget** | ca. 86 h, keine harte Deadline |
-| **Erfolgskriterien** | **Präzision:** In den Top 10 des Rankings sind ≥ 7 Stellen, die der Nutzer selbst als passend einstuft. **Abdeckung:** Von 30 passenden Stellen, die der Nutzer manuell auf StepStone/LinkedIn & Co. findet, hat Applify ≥ 70 % ebenfalls gefunden (§5.6). |
+| **Erfolgskriterien** | **Präzision:** In den Top 10 des Rankings sind ≥ 7 Stellen, die der Nutzer selbst als passend einstuft. **Abdeckung:** Von 30 passenden Stellen, die der Nutzer manuell auf StepStone/LinkedIn & Co. findet, hat Applify ≥ 70 % ebenfalls gefunden (§5.5). |
 | **Grundsatz** | Nichts wird ohne ausdrückliche Freigabe des Nutzers abgeschickt. Im MVP wird überhaupt nichts automatisch versendet. |
 
 ### Beispielprofil (Referenz für Tests)
@@ -25,8 +25,8 @@ Fullstack-Webentwickler, 2,5 Jahre Erfahrung · Orte: Leipzig, Dresden, Berlin, 
 
 ### 2.1 Funktional (MVP)
 
-**Profil & Dokumente**
-- F1 Upload von Lebenslauf (PDF) und Zeugnissen (PDF, mehrere).
+**Profil & Lebenslauf**
+- F1 Upload des Lebenslaufs (PDF) direkt auf der Profilseite; ein neuer Lebenslauf ersetzt den bisherigen.
 - F2 Nach dem Lebenslauf-Upload liest das **lokale LLM** den Lebenslauf aus und liefert einen strukturierten Profilvorschlag (Kontaktdaten, Wunschrollen, Skills, Sprachen, Stationen, Berufsjahre). Code prüft und normalisiert das Ergebnis (siehe §5.4). Neue Angaben werden direkt ins Profil eingetragen; Werte, die von bestehenden Angaben abweichen, erscheinen als Diff (F4). Alle Felder bleiben editierbar und erweiterbar.
 - F3 Das Profil umfasst:
   - Wunschrollen (mehrere, z. B. „Fullstack Developer“, „Frontend Developer“)
@@ -47,7 +47,7 @@ Fullstack-Webentwickler, 2,5 Jahre Erfahrung · Orte: Leipzig, Dresden, Berlin, 
 - F8 Stellen ohne Volltext (z. B. BA ohne Detailtext, Aggregator-Snippet) werden als **„nur Kurzinfo“** markiert. Auf der Detailseite kann der Nutzer den Anzeigentext manuell einfügen → Stelle wird neu bewertet.
 - F9 **Deduplizierung**: Dieselbe Stelle aus mehreren Quellen wird zu einem Eintrag zusammengeführt (alle Quellen-Links bleiben erhalten).
 - F10 Bereits gesehene Stellen werden bei späteren Läufen nicht erneut als „neu“ angezeigt.
-- F10a **Abdeckungs-Check**: Der Nutzer trägt manuell gefundene Stellen ein (URL oder Firma + Titel). Applify prüft per Dedup-Logik, ob die Stelle im Bestand ist, über welche Quelle, und zeigt die Abdeckungsquote sowie die verpassten Stellen (§5.6).
+- F10a **Abdeckungs-Check**: Der Nutzer trägt manuell gefundene Stellen ein (URL oder Firma + Titel). Applify prüft per Dedup-Logik, ob die Stelle im Bestand ist, über welche Quelle, und zeigt die Abdeckungsquote sowie die verpassten Stellen (§5.5).
 
 **Matching & Ranking**
 - F11 Harte Filter per Code, Soft-Score 0–100 per Code (siehe §5.3).
@@ -56,11 +56,10 @@ Fullstack-Webentwickler, 2,5 Jahre Erfahrung · Orte: Leipzig, Dresden, Berlin, 
 
 **Bewerbung**
 - F14 Nutzer kann einer Stelle **zusagen**.
-- F17 Ergebnis ist ein **Bewerbungspaket** mit **einzelnen** Dateien: `Lebenslauf.pdf`, `Zeugnisse*.pdf` – als ZIP-Download und als Ordner auf der Platte.
 - F18 **Kopierhilfe**: Seite mit allen Daten zum Einfügen in Portalformulare (Name, Kontakt, Gehaltswunsch, Eintrittsdatum, Link zur Anzeige, ggf. Bewerbungs-E-Mail-Adresse) jeweils mit Kopier-Button.
-- F19 Bewerbungsstatus: `neu` → `gesehen` → `zugesagt` → `Paket fertig` → `abgeschickt` (manuell gesetzt) → `Antwort erhalten`.
+- F19 Bewerbungsstatus: `neu` → `gesehen` → `zugesagt` → `abgeschickt` (manuell gesetzt) → `Antwort erhalten`.
 
-**Marktanalyse** (§5.7)
+**Marktanalyse** (§5.6)
 - F20 Jeder Suchlauf legt jede gesehene Stelle **append-only** als Sichtung ab (Rohdaten mit Zeitstempel, nie überschrieben). So bleibt die Historie erhalten: wann eine Anzeige zuerst und zuletzt gesehen wurde, wie sich die Nachfrage über die Zeit entwickelt.
 - F21 Aus jeder Stelle werden Merkmale gewonnen: Rollenfamilie, Seniorität, geforderte Berufsjahre, Gehalt (normalisiert auf brutto/Jahr), Skills aus der Taxonomie plus neue Skill-Kandidaten, Sprachen, Abschluss. Zuerst per Regeln, für Lücken per lokalem LLM (Budget pro Lauf). Pro Feld ist sichtbar, ob es per Regel, LLM oder gar nicht bestimmt wurde.
 - F22 Eine ELT-Pipeline (Dagster + dbt) baut daraus nach jedem Suchlauf automatisch ein Sternschema mit fertigen Aggregaten; Datenqualität per dbt-Tests und Asset-Checks.
@@ -69,13 +68,12 @@ Fullstack-Webentwickler, 2,5 Jahre Erfahrung · Orte: Leipzig, Dresden, Berlin, 
 ### 2.2 Ansichten (SPA)
 1. **Dashboard / Jobsuche** (früher „Tagesliste“) – gerankte Stellen, Filter „nur neue“, Suchlauf starten, Fortschritt
 2. **Stellendetail** – Volltext/Kurzinfo, Score-Aufschlüsselung, Quellen-Links, Volltext einfügen, Zusagen
-3. **Profil** – Formular inkl. Skill-Gewichtung, Orte/Radius, Remote, Gehalt, Sprachen, Ausschlüsse
-4. **Dokumente** – Upload/Verwaltung Lebenslauf, Zeugnisse
-5. **Bewerbungen** – Liste mit Status; Paket-Download; Kopierhilfe
-6. **Firmen** – Watchlist mit Status (Kandidat / beobachtet / ignoriert), erkanntem ATS, letztem Abruf und Fehlern; Karriere-URL hinzufügen
-7. **Abdeckung** – Stichprobe eintragen, Quote gesamt und je Quelle, verpasste Stellen mit vermutetem Grund
-8. **Einstellungen** – Quellen an/aus, API-Keys (Adzuna, optional GitHub-Token), LLM-Modell, Suchparameter, Abruf-Limits
-9. **Markt** – Dashboard der Marktanalyse (F23), Datenstand der Pipeline, Skill-Kandidaten in die Taxonomie übernehmen
+3. **Profil** – Lebenslauf hochladen und auslesen, Formular inkl. Skill-Gewichtung, Orte/Radius, Remote, Gehalt, Sprachen, Ausschlüsse
+4. **Bewerbungen** – Liste mit Status; Kopierhilfe
+5. **Firmen** – Watchlist mit Status (Kandidat / beobachtet / ignoriert), erkanntem ATS, letztem Abruf und Fehlern; Karriere-URL hinzufügen
+6. **Abdeckung** – Stichprobe eintragen, Quote gesamt und je Quelle, verpasste Stellen mit vermutetem Grund
+7. **Einstellungen** – Quellen an/aus, API-Keys (Adzuna, optional GitHub-Token), LLM-Modell, Suchparameter, Abruf-Limits
+8. **Markt** – Dashboard der Marktanalyse (F23), Datenstand der Pipeline, Skill-Kandidaten in die Taxonomie übernehmen
 
 ### 2.3 Nicht-funktional
 - N1 **Datenschutz**: Im MVP verlassen keine persönlichen Daten den Rechner (Anfragen an Stellen- und Discovery-Quellen enthalten nur Suchbegriffe und Orte; Abrufe von Karriereseiten enthalten keine Nutzerdaten). LLM läuft lokal.
@@ -87,7 +85,7 @@ Fullstack-Webentwickler, 2,5 Jahre Erfahrung · Orte: Leipzig, Dresden, Berlin, 
 - N7 **Start** mit einem Befehl: `docker compose up` (Ollama läuft separat nativ).
 
 ### 2.4 Bewusst nicht im MVP
-Automatischer Zeitplan · Versand per Mail · Quellen der Stufe 2 und 3 (§5.1) – u. a. Remote-Jobbörsen, HN „Who is hiring?“, OpenStreetMap-Discovery, weitere ATS-Adapter, Interamt/Länderportale, LLM-Fallback für Karriereseiten ohne Feed/JSON-LD, Websuche-API · Anschreiben-Generierung · Ablehnen mit Feedback/Lernen · Login & Mehrnutzer · Cloud-LLM (Claude API) · OCR für gescannte PDFs · Browser-Erweiterung · weitere Jobquellen · Hosting.
+Automatischer Zeitplan · Versand per Mail · Quellen der Stufe 2 und 3 (§5.1) – u. a. Remote-Jobbörsen, HN „Who is hiring?“, OpenStreetMap-Discovery, weitere ATS-Adapter, Interamt/Länderportale, LLM-Fallback für Karriereseiten ohne Feed/JSON-LD, Websuche-API · Anschreiben-Generierung · Bewerbungspaket (ZIP) · Zeugnisse · Ablehnen mit Feedback/Lernen · Login & Mehrnutzer · Cloud-LLM (Claude API) · OCR für gescannte PDFs · Browser-Erweiterung · weitere Jobquellen · Hosting.
 
 ---
 
@@ -110,7 +108,7 @@ Automatischer Zeitplan · Versand per Mail · Quellen der Stufe 2 und 3 (§5.1) 
 | D14 | **PDF-Textextraktion: `pdfplumber`** (Fallback `pypdf`), Text geht dann ans LLM | Gute Ergebnisse bei Text-PDFs, auch mit Spalten-Layout; OCR bewusst ausgelassen. | Tesseract im MVP; PDF direkt an ein Vision-Modell |
 | D15 | **Karriereseiten über ATS-Feeds statt HTML-Scraping**: ein Adapter pro ATS (Personio XML, Greenhouse/Lever/Recruitee/SmartRecruiters/Workday JSON), generischer Fallback über `schema.org/JobPosting` (JSON-LD) mit Stellen-URLs aus `sitemap.xml`. Gespeicherte Feed-/Seiten-Antworten als Test-Fixtures. | Feeds sind stabile, strukturierte Schnittstellen mit Volltext; JSON-LD pflegen viele Firmen ohnehin für Google for Jobs. Wenige Adapter decken sehr viele Firmen ab. | Gmail-Empfehlungsmails (Auswahl durch Portal-Algorithmus, nur Kurzinfo, fragile Parser, OAuth-Token läuft alle 7 Tage ab); freier Web-Crawler; HTML-Scraper pro Firma |
 | D16 | **Firmen-Discovery über eine Watchlist** statt freiem Crawlen: Firmen aus allen Stellen-Treffern, GitHub-Organisationen und Wikidata werden Kandidaten, Karriereseite und ATS werden einmalig erkannt, danach wird direkt der Feed abgefragt | Das schwierige Problem ist, *welche* Firmen man ansieht, nicht das Auslesen. Stellenquellen liefern die Liste gratis mit; GitHub-Orgs sind fast immer Tech-Firmen (passt zum Profil); Wikidata ergänzt größere Unternehmen. Alle drei mit offizieller API. | Websuche-API im MVP (Key, Kosten, Anbieterlage unklar → Ausblick); LLM-Agent mit Websuche (langsam, nicht reproduzierbar, widerspricht D1); Common Crawl (zu groß, nicht tagesaktuell) |
-| D17 | **Viele Quellen als Plugins, in Stufen eingeführt** (§5.1): MVP = BA, 2 Aggregatoren, service.bund.de, 6 ATS-Adapter, JSON-LD + Sitemap, Discovery über Treffer/GitHub/Wikidata | Maximale Abdeckung bei begrenztem Budget; jede weitere Quelle ist ein kleines Plugin. Welche Quelle als nächste kommt, entscheidet die Abdeckungsmessung (§5.6), nicht das Bauchgefühl. | Alle Quellen auf einmal (sprengt das Budget); nur eine Quelle (zu große Lücken) |
+| D17 | **Viele Quellen als Plugins, in Stufen eingeführt** (§5.1): MVP = BA, 2 Aggregatoren, service.bund.de, 6 ATS-Adapter, JSON-LD + Sitemap, Discovery über Treffer/GitHub/Wikidata | Maximale Abdeckung bei begrenztem Budget; jede weitere Quelle ist ein kleines Plugin. Welche Quelle als nächste kommt, entscheidet die Abdeckungsmessung (§5.5), nicht das Bauchgefühl. | Alle Quellen auf einmal (sprengt das Budget); nur eine Quelle (zu große Lücken) |
 | D18 | **Python-Tooling: `uv`, `ruff`, `pytest`, `mypy`**; Frontend: `pnpm`, `vitest`, `eslint`/`prettier` | Schnell, modern, wenig Konfiguration. | – |
 | D19 | **Marktanalyse als ELT: Rohdaten in Postgres, Transformation mit `dbt-core`** in Schichten (staging → intermediate → marts, Sternschema) | Branchenstandard, SQL-Modelle mit Tests, Doku und Lineage; dieselbe Datenbank, aber eigene Schemas (`raw`, `features`, `staging`, `marts`) – App-Tabellen bleiben unberührt. Doppeltes Ziel: nützliches Dashboard **und** lehrbuchmäßiger Aufbau. | Eigene Python-/SQL-Views (wenig Struktur); DuckDB als separates Warehouse (zweiter Datenspeicher, Abgleich nötig) |
 | D20 | **Orchestrierung mit Dagster**, nur für die Analyse-Seite, lokal per `uv` (`dagster dev`) | Asset-orientiert, erstklassige dbt-Integration (jedes Modell ein Asset mit Lineage), Sensoren, Asset-Checks, gute lokale UI. Die Suche bleibt in Applify (Button, Live-Fortschritt); ein Sensor startet die Pipeline nach jedem fertigen Suchlauf. Grenze: App = operativ, Dagster = analytisch. | Prefect (dbt-Anbindung schwächer); Airflow (schwergewichtig, unter Windows nur per Docker); Suche ebenfalls in Dagster (Umbau der App-Logik) |
@@ -141,7 +139,7 @@ Automatischer Zeitplan · Versand per Mail · Quellen der Stufe 2 und 3 (§5.1) 
 │  │   ├─ normalization+dedup                              │
 │  │   ├─ coverage            (Abdeckungs-Check)           │
 │  │   ├─ matching            (Filter + Score + Begründung)│
-│  │   └─ packaging           (ZIP, Kopierhilfe)           │
+│  │   └─ applications        (Status, Kopierhilfe)        │
 │  ├─ sources/   JobSource-Interface (ein Plugin je Quelle)│
 │  │   ├─ arbeitsagentur.py                                │
 │  │   ├─ aggregators/   adzuna.py, arbeitnow.py           │
@@ -167,10 +165,10 @@ Automatischer Zeitplan · Versand per Mail · Quellen der Stufe 2 und 3 (§5.1) 
 │             │   │                  │   │ ATS-Feeds,       │
 │             │   │                  │   │ GitHub, Wikidata │
 └─────────────┘   └──────────────────┘   └──────────────────┘
-Dateien: ./data/files/{user_id}/documents|packages
+Dateien: ./data/files/{user_id}/documents (nur der aktuelle Lebenslauf)
 ```
 
-**Analyse-Seite (M5, §5.7):**
+**Analyse-Seite (M5, §5.6):**
 ```
 Suchlauf ──E+L──▶ raw.job_sightings / raw.job_versions        (Applify, append-only)
                      │
@@ -205,7 +203,7 @@ applify/
    ├─ package.json
    └─ src/
       ├─ lib/api/        # generierte Typen + Client
-      └─ routes/         # dashboard, jobs/[id], profile, documents,
+      └─ routes/         # dashboard, jobs/[id], profile,
                          # applications, companies, coverage, settings
 ```
 
@@ -218,7 +216,7 @@ applify/
 | `profile_skills` | profile_id, skill (kanonisch oder Freitext), weight (`must`/`nice`/`avoid`), level, source (`cv`/`user`) |
 | `profile_locations` | profile_id, name, lat, lon, radius_km |
 | `profile_languages` | profile_id, language, level (A1–C2, native) |
-| `documents` | id, user_id, type (`cv`/`certificate`), filename, path, extracted_text, extraction_result (JSONB), uploaded_at |
+| `documents` | id, user_id, type (`cv`, nur der neueste je Nutzer), filename, path, extracted_text, extraction_result (JSONB), uploaded_at |
 | `companies` | id, name, name_norm, website, careers_url, ats_type (`personio`/`greenhouse`/`lever`/`recruitee`/`smartrecruiters`/`workday`/`jsonld`/`unknown`), ats_token, discovered_from (`jobs`/`github`/`wikidata`/`user`), detection_status (`pending`/`done`/`failed`), last_checked_at, last_error, etag |
 | `user_companies` | user_id, company_id, status (`candidate`/`watch`/`ignore`), added_at |
 | `jobs` | id, company_id, title, company, location_raw, lat, lon, remote_type, salary_min, salary_max, description, has_full_text, fingerprint, first_seen_at |
@@ -226,7 +224,7 @@ applify/
 | `source_settings` | user_id, source, enabled, config (JSONB, z. B. API-Key-Referenz, Limits) |
 | `search_runs` | id, user_id, started_at, finished_at, status, progress, stats (JSONB), errors (JSONB) |
 | `job_matches` | user_id, job_id, score, breakdown (JSONB), excluded_reason, status, seen_at, run_id |
-| `applications` | id, match_id, status, package_path, created_at, sent_at |
+| `applications` | id, match_id, status, created_at, sent_at |
 | `coverage_samples` | id, user_id, url, company, title, found_via (Portal, z. B. `stepstone`), matched_job_id, matched_sources[], miss_reason, checked_at |
 
 **Analyse-Schemas (M5):**
@@ -256,7 +254,7 @@ applify/
 | **Später** | Browser-Erweiterung für Portal-Anzeigen | Websuche-API (z. B. `site:jobs.personio.de <Stadt>`) |
 | **Ausgeschlossen** | StepStone, Indeed, LinkedIn, XING, Glassdoor, Monster, Google for Jobs (D6) | – |
 
-Die Reihenfolge innerhalb von Stufe 2 richtet sich nach den verpassten Stellen der Abdeckungsmessung (§5.6).
+Die Reihenfolge innerhalb von Stufe 2 richtet sich nach den verpassten Stellen der Abdeckungsmessung (§5.5).
 
 **Bundesagentur für Arbeit**
 - Suche: `GET https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs`, Header `X-API-Key: jobboerse-jobsuche` (öffentlicher Schlüssel, Doku: bund.dev / github.com/bundesAPI/jobsuche-api). **Spike 21.10.2026:** `v4/jobs` antwortet inzwischen mit 403, `v6` funktioniert (Liste heißt jetzt `ergebnisliste`).
@@ -367,16 +365,7 @@ Die Reihenfolge innerhalb von Stufe 2 richtet sich nach den verpassten Stellen d
 
 Prompt-Templates liegen versioniert unter `llm/prompts/`; Test mit 2–3 anonymisierten Beispiel-CVs als Fixtures (Abnahme: Felder gegen erwartete Werte, Toleranz für Formulierungen).
 
-### 5.5 Bewerbungspaket
-```
-data/files/<user>/packages/<datum>_<firma>_<titel>/
-├─ Lebenslauf.pdf
-├─ Zeugnisse_01_<name>.pdf …
-└─ (ZIP aller Dateien zum Download)
-```
-Plus Kopierhilfe-Ansicht (F18). Status wechselt auf „Paket fertig“; „abgeschickt“ setzt der Nutzer manuell.
-
-### 5.6 Abdeckungsmessung
+### 5.5 Abdeckungsmessung
 - **Stichprobe**: Der Nutzer sucht auf StepStone, LinkedIn, Indeed & Co. von Hand 30 passende Stellen in seinen Orten und trägt sie ein (URL oder Firma + Titel + Ort). Applify ruft dabei **keine** Portalseiten ab – die Angaben kommen vom Nutzer.
 - **Abgleich** über die Dedup-Logik aus §5.2 (Fingerprint + Fuzzy) gegen alle Stellen der letzten 30 Tage, auch gefilterte.
 - **Ergebnis**: Quote gesamt, Anteil je Quelle (welche Quelle hat die Stelle geliefert, welche allein), Liste der verpassten Stellen mit vermutetem Grund:
@@ -386,7 +375,7 @@ Plus Kopierhilfe-Ansicht (F18). Status wechselt auf „Paket fertig“; „abges
   - Stelle gefunden, aber per hartem Filter ausgeblendet → Filter zu streng
 - Die Messung wird nach M4 und danach monatlich wiederholt; die häufigsten Gründe bestimmen die nächste Quelle aus Stufe 2.
 
-### 5.7 Marktanalyse (ELT)
+### 5.6 Marktanalyse (ELT)
 
 **Extract + Load (Applify):** Jeder Suchlauf schreibt pro gesehener Stelle eine Zeile in `raw.job_sightings` (Lauf, Zeitpunkt, Quelle, externe ID, `job_id`, Hash über Titel + Text + Roh-JSON). Ändert sich der Hash, kommt zusätzlich eine Zeile in `raw.job_versions` mit dem vollständigen Inhalt. Bestandsstellen vor der Umstellung bekommen einmalig eine Version; ihre Historie beginnt mit `jobs.first_seen_at`.
 
@@ -415,7 +404,7 @@ Plus Kopierhilfe-Ansicht (F18). Status wechselt auf „Paket fertig“; „abges
 
 **Dashboard „Marktanalyse“:** Applify-API liest nur `marts`. Jede Gehalts- und Erfahrungszahl zeigt n und den Anteil ohne Angabe. Skill-Kandidaten lassen sich per Klick in `skills.yaml` übernehmen (wirkt dann auch aufs Matching).
 
-### 5.8 Marktanalyse ausbauen (M5.1)
+### 5.7 Marktanalyse ausbauen (M5.1)
 
 Die Seite „Marktanalyse“ bekommt Reiter; die Filter (Umfang, Rolle, Stufe, Quelle, Zeitraum, **ohne Personaldienstleister**) gelten für alle, die URL merkt sich den Reiter.
 
@@ -446,8 +435,8 @@ Jeder Meilenstein endet mit etwas Lauffähigem. Die LLM-Schicht wandert wegen de
 | **M3** | Matching & Tagesliste | Harte Filter, Score, Breakdown, Dashboard, Detailseite, „neu/gesehen“, Volltext einfügen + Neubewertung | 12 h | **Erstes Erfolgskriterium prüfbar**: Top 10 manuell bewerten |
 | **M4** | Weitere Quellen & Abdeckung | Adzuna, Arbeitnow, service.bund.de; Tabellen `companies`/`user_companies`/`source_settings`; Discovery aus Treffern, GitHub, Wikidata; Erkennung Karriereseite + ATS; Adapter Personio/Greenhouse/Lever/Recruitee/SmartRecruiters/Workday mit Fixtures; JSON-LD + Sitemap; Vorfilter Ort/Remote; Firmen-Ansicht; Quellen an/aus + Statistik je Quelle; Abdeckungs-Check (Tabelle, Abgleich, Ansicht) | 20 h | ≥ 50 Firmen mit erkanntem ATS/JSON-LD auf der Watchlist, deren Stellen erscheinen **mit Volltext** gerankt in der Liste; **Abdeckungsmessung durchgeführt**, Zielwert ≥ 70 % |
 | **M5** | Marktanalyse (ELT + Dashboard) | Raw-Schicht im Suchlauf (Sichtungen, Versionen); `analytics/`-Projekt mit Dagster + dbt; Regel-Extraktion (Rolle, Seniorität, Jahre, Gehalt, Sprachen, Abschluss) mit `roles.yaml`; LLM-Fallback mit Budget + Cache, Skill-Kandidaten; dbt-Modelle staging/intermediate/marts mit Tests; Sensor + Asset-Checks; Metabase optional mit Nur-Lese-Rolle; API + Seite „Markt“ | 34 h | Nach einem Suchlauf läuft die Pipeline automatisch, dbt-Tests grün; Dashboard zeigt Skills, Erfahrung und Gehalt mit sichtbarer Abdeckung; für ≥ 80 % der Volltext-Stellen sind Rollenfamilie und Seniorität bestimmt |
-| **M5.1** | Marktanalyse ausbauen (§5.8) | Reiter-Aufbau; Personaldienstleister-Erkennung + Filter; Reiter Daten (Quellenwert, Abdeckungs-Historie); Ich & Markt (Skill-Hebel, Passung); Arbeitgeber; Regionen mit Bundesland + Karte; Benefits-Extraktion; Tech-Stacks; Dynamik | 32 h | Alle Reiter zeigen Daten, dbt-Tests grün, Regel-Tests für jedes neue Merkmal; Filter „ohne Personaldienstleister“ wirkt überall; Skill-Hebel antwortet in < 3 s |
-| **M6** | Bewerbungen & Paket | Paket/ZIP, Kopierhilfe, Bewerbungsliste mit Status | 5 h | Zusage → Paket mit Lebenslauf und Zeugnissen als ZIP, Kopierhilfe zeigt alle Felder |
+| **M5.1** | Marktanalyse ausbauen (§5.7) | Reiter-Aufbau; Personaldienstleister-Erkennung + Filter; Reiter Daten (Quellenwert, Abdeckungs-Historie); Ich & Markt (Skill-Hebel, Passung); Arbeitgeber; Regionen mit Bundesland + Karte; Benefits-Extraktion; Tech-Stacks; Dynamik | 32 h | Alle Reiter zeigen Daten, dbt-Tests grün, Regel-Tests für jedes neue Merkmal; Filter „ohne Personaldienstleister“ wirkt überall; Skill-Hebel antwortet in < 3 s |
+| **M6** | Bewerbungen | Bewerbungsliste mit Status, Kopierhilfe | 4 h | Zusage → Bewerbung in der Liste, Status setzbar, Kopierhilfe zeigt alle Felder |
 | **M7** | Puffer & Feinschliff | Fehlerfälle (Ollama nicht erreichbar, Quelle/Feed nicht erreichbar), Tuning der Score-Gewichte am echten Datenbestand, README | 6 h | Eine Woche Eigennutzung ohne Blocker |
 
 **Gesamt: ~150 h.** Wenn es eng wird, zuerst kürzen: Workday-Adapter und Wikidata-Discovery (M4), Metabase und Skill-Kombinationen (M5), CV-Diff (M1), Fuzzy-Dedup (nur Fingerprint).
@@ -459,7 +448,7 @@ Jeder Meilenstein endet mit etwas Lauffähigem. Die LLM-Schicht wandert wegen de
 | Risiko | Wahrscheinlichkeit | Auswirkung | Gegenmaßnahme |
 |---|---|---|---|
 | Discovery findet zu wenige Karriereseiten / ATS | mittel | Watchlist bleibt klein, wenig Mehrwert ggü. BA | Mehrere Discovery-Quellen, manuelles Hinzufügen per URL, Erkennungsquote sichtbar, Abdeckungsmessung zeigt Lücken; Stufe 2: OpenStreetMap, später Websuche-API |
-| Abdeckung bleibt unter 70 % | mittel | Relevante Stellen fehlen | Verpasste Stellen nach Grund auswerten (§5.6), gezielt Quellen aus Stufe 2 nachziehen; reine Portal-Anzeigen bleiben eine Lücke bis zur Browser-Erweiterung |
+| Abdeckung bleibt unter 70 % | mittel | Relevante Stellen fehlen | Verpasste Stellen nach Grund auswerten (§5.5), gezielt Quellen aus Stufe 2 nachziehen; reine Portal-Anzeigen bleiben eine Lücke bis zur Browser-Erweiterung |
 | Workday-Endpunkt ist undokumentiert und ändert sich | mittel | Konzern-Stellen fehlen | Fehlertoleranter Adapter, Fixtures, Fallback JSON-LD; Konzerne sind meist auch bei der BA |
 | Rate-Limits (GitHub-Suche, Adzuna, Wikidata) | mittel | Discovery/Lauf unvollständig | Ergebnisse cachen, Discovery wöchentlich statt pro Lauf, optionaler GitHub-Token, Warteschlange für neue Firmen |
 | Viele Quellen → viele Duplikate und Rauschen | hoch | Unübersichtliche Liste | Dedup (§5.2) mit Quellenliste pro Stelle, Vorfilter Ort/Remote vor dem Speichern, Ranking + harte Filter |
@@ -485,7 +474,7 @@ Jeder Meilenstein endet mit etwas Lauffähigem. Die LLM-Schicht wandert wegen de
 5. **Versand per Mail** (eigener Scope `gmail.send` oder SMTP), weiterhin nur nach Freigabe
 6. **Mehrnutzer**: Login (OIDC), Mandantentrennung, Verschlüsselung der Dokumente, DSGVO (Auftragsverarbeitung bei Cloud-LLM, Löschkonzept, Auskunft); geteilte Firmen-Datenbank über alle Nutzer
 7. **Quellen der Stufe 2** (§5.1), Reihenfolge nach Abdeckungsmessung; danach **Websuche-API** für die Firmen-Discovery
-8. **Sonstiges**: OCR für gescannte Zeugnisse; Embedding-basiertes Matching
+8. **Sonstiges**: OCR für gescannte Lebensläufe; Embedding-basiertes Matching
 
 ---
 

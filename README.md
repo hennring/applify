@@ -85,7 +85,7 @@ cp .env.example .env          # optional: change the database password
 docker compose up -d --build
 ```
 
-Open <http://localhost:8000>. Data is kept in `./data/` (database and uploaded documents)
+Open <http://localhost:8000>. Data is kept in `./data/` (database and the uploaded CV)
 and survives restarts.
 
 ## Development setup
@@ -110,8 +110,8 @@ interpreter first.
 ## Usage
 
 1. **Check the status** – the start page (*Jobsuche*) shows whether database and Ollama are reachable.
-2. **Create your profile** – under *Dokumente* upload your CV; the profile is filled in
-   automatically. Review it under *Profil*: desired roles, skills (must / nice / avoid),
+2. **Create your profile** – under *Profil* upload your CV; the profile is filled in
+   automatically. A new upload replaces the previous CV. Review the profile: desired roles, skills (must / nice / avoid),
    places with radius, remote preference, minimum salary, exclusions. Save.
 3. **Configure sources** (*Einstellungen*, optional)
    - Enter a contact address (mail or URL). It is sent in the User-Agent so operators can
@@ -221,7 +221,7 @@ Job portals such as StepStone, Indeed or LinkedIn are not scraped.
 Milestones M0–M4 (profile, CV extraction, job sources, matching, company discovery)
 M5 (market analysis with an ELT pipeline and dashboard) and M5.1 (more tabs: profile fit,
 employers, regions, dynamics, data quality) are implemented. Open: M6
-(applications and package) and M7 (polish).
+(application list) and M7 (polish).
 
 ## License
 
