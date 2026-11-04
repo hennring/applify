@@ -2,6 +2,5 @@
 	import Placeholder from '#lib/components/Placeholder.svelte';
 </script>
 
-<Placeholder title="Bewerbungen" milestone="M5"
-	>Bewerbungen mit Status und Kopierhilfe.</Placeholder
+<Placeholder title="Bewerbungen" milestone="M5">Bewerbungen mit Status und Kopierhilfe.</Placeholder
 >
