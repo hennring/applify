@@ -8,6 +8,26 @@ No personal data leaves your machine: requests to job sources carry only search 
 places, your CV is read by a local model via [Ollama](https://ollama.com), and nothing is
 ever sent or applied for automatically.
 
+## What this project covers
+
+**In short:** a fullstack web app that pulls jobs from many sources, processes them with a local LLM
+and feeds an ELT/analytics pipeline (dbt, Dagster).
+
+- **Fullstack web development** – REST API with FastAPI, SPA with SvelteKit, TypeScript types
+  generated from OpenAPI
+- **Databases** – PostgreSQL, SQLAlchemy, schema migrations with Alembic
+- **Data integration & scraping** – government and job board APIs, ATS feeds (Personio,
+  Greenhouse, …), RSS, schema.org/JSON-LD, sitemaps, Wikidata, GitHub
+- **Data cleaning** – normalization, cross-source deduplication, salary parsing
+- **Matching & ranking** – rule-based hard filters and an explainable 0–100 score
+- **AI / LLM** – local model (Ollama, qwen3) with schema-constrained structured output validated
+  by Pydantic; CV extraction and feature extraction from job postings
+- **Document processing** – PDF text extraction
+- **Data engineering** – ELT pipeline with dbt (staging → intermediate → marts, star schema),
+  orchestrated by Dagster (sensors, asset checks), data quality tests
+- **Analytics & BI** – market analysis dashboard in the app, optional Metabase
+- **DevOps & quality** – Docker Compose, uv/pnpm, pytest/vitest, ruff, strict mypy
+
 ## Features
 
 - **Profile from your CV** – upload a PDF; a local LLM fills in roles, skills, languages,
