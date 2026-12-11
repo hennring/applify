@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from applify.db.models import Company, Job, JobSource, Profile, SearchRun, UserCompany
 from applify.services.companies import CompanyRegistry, mark_checked
 from applify.services.cv_jobs import SessionFactory
-from applify.services.detect import apply_detection, detect
+from applify.services.detect import apply_detection, detect, forget_board
 from applify.services.discovery import discover_github, discover_wikidata
 from applify.services.geo import Gazetteer
 from applify.services.job_store import find_source, store_posting
@@ -28,10 +28,11 @@ from applify.services.raw_store import confirm_sightings, record_sightings
 from applify.services.search_terms import derive_search_terms
 from applify.services.skills import SkillTaxonomy
 from applify.services.source_settings import BY_KEY, load_settings, save_setting
-from applify.sources.ats import ADAPTERS, Feed
+from applify.sources.ats import ADAPTERS, NOT_TOKENS, Feed
 from applify.sources.base import (
     BudgetExceeded,
     JobPosting,
+    NotFound,
     RunSources,
     SearchQuery,
     SourceConfig,
@@ -54,6 +55,7 @@ DETECT_PER_RUN = 50
 # Seconds one company may take per stage, so a slow one does not hold up the run.
 COMPANY_BUDGET = 30.0
 BUDGET_MESSAGE = "Zeitbudget aufgebraucht"
+GONE_MESSAGE = "Board gibt es nicht mehr, Karriereseite wird im nächsten Lauf neu gesucht"
 # Shares of the progress bar per stage when the company stage runs.
 STAGES = {"search": 0.45, "feeds": 0.55, "discovery": 0.6, "detect": 0.75, "careers": 1.0}
 
@@ -415,6 +417,11 @@ class _Run:
         else:
             adapter = ADAPTERS[company.ats_type]
             key, label = f"ats:{adapter.type}", adapter.label
+            # Detected before such tokens were excluded, e.g. Recruitee's tracking host.
+            if (company.ats_token or "").lower() in NOT_TOKENS:
+                forget_board(company)
+                mark_checked(company, now, GONE_MESSAGE)
+                return
         self.progress.source(key, label)
         complete: Callable[[JobPosting], JobPosting] = _unchanged
         # Postings still listed without being delivered again (raw layer, §5.8).
@@ -454,6 +461,10 @@ class _Run:
                 complete = partial(adapter.complete, client)
         except (SourceError, ValueError, KeyError) as exc:
             message = str(exc) or type(exc).__name__
+            # The company switched to another ATS or careers page.
+            if isinstance(exc, NotFound) and company.ats_type != "jsonld":
+                forget_board(company)
+                message = f"{message}: {GONE_MESSAGE}"
             mark_checked(company, now, message)
             self.progress.error(key, label, company.name, message)
             return

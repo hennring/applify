@@ -180,10 +180,17 @@ def test_posted_on() -> None:
         ),
         ("https://www.example.de/karriere", None),
         ("https://www.recruitee.com/", None),
+        ('<script src="https://careers-analytics.recruitee.com/a.js">', None),
     ],
 )
 def test_find_ats(text: str, expected: tuple[str, str] | None) -> None:
     assert find_ats(text) == expected
+
+
+def test_find_ats_skips_dead_boards() -> None:
+    text = "https://acme.jobs.personio.de/job/1 https://boards.greenhouse.io/acme"
+    assert find_ats(text, {"personio:acme"}) == ("greenhouse", "acme")
+    assert find_ats(text, {"personio:acme", "greenhouse:acme"}) is None
 
 
 def test_probe_returns_the_company_name(web: FakeWeb) -> None:

@@ -188,6 +188,74 @@ def watch(db_session: Session, company: Company) -> Company:
     return company
 
 
+def test_a_board_that_is_gone_is_detected_again_without_it(
+    api: TestClient, run_sources: RunSources, web: FakeWeb, db_session: Session
+) -> None:
+    api.put("/api/profile", json=PROFILE)
+    company = watch(
+        db_session,
+        Company(
+            name="Stark GmbH",
+            name_norm="stark",
+            website="https://stark.de",
+            careers_url="https://stark.jobs.personio.de",
+            discovered_from="user",
+            ats_type="personio",
+            ats_token="stark",
+            detection_status="done",
+            hints={"urls": ["https://stark.jobs.personio.de/job/1"]},
+        ),
+    )
+    # The old board answers 404; the homepage now links a Greenhouse board.
+    web.add("https://stark.de", '<a href="https://boards.greenhouse.io/stark">Jobs</a>')
+    web.add("https://boards-api.greenhouse.io/v1/boards/stark/jobs", {"jobs": []})
+    run_sources.client = web.client()
+
+    first = run(api)
+
+    db_session.refresh(company)
+    assert (company.ats_type, company.ats_token, company.detection_status) == (
+        "unknown",
+        None,
+        "pending",
+    )
+    assert company.careers_url is None
+    assert company.hints["dead_boards"] == ["personio:stark"]
+    assert company.last_error and search_runner.GONE_MESSAGE in company.last_error
+    assert any(e["message"].endswith(search_runner.GONE_MESSAGE) for e in first["errors"])
+
+    run(api)
+
+    db_session.refresh(company)
+    assert (company.ats_type, company.ats_token) == ("greenhouse", "stark")
+    assert company.last_error is None
+
+
+def test_a_token_that_is_no_board_is_detected_again(
+    api: TestClient, run_sources: RunSources, web: FakeWeb, db_session: Session
+) -> None:
+    api.put("/api/profile", json=PROFILE)
+    company = watch(
+        db_session,
+        Company(
+            name="Wimex",
+            name_norm="wimex",
+            discovered_from="user",
+            ats_type="recruitee",
+            ats_token="careers-analytics",
+            detection_status="done",
+            hints={},
+        ),
+    )
+    run_sources.client = web.client()
+
+    run(api)
+
+    db_session.refresh(company)
+    assert (company.ats_type, company.detection_status) == ("unknown", "pending")
+    assert not any("careers-analytics" in url for url in web.urls())
+
+
 def test_budget_leaves_undetected_companies_marked(
     api: TestClient,
     run_sources: RunSources,

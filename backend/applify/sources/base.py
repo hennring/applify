@@ -49,6 +49,10 @@ class SourceError(Exception):
     """A request to a source failed; the run records it and continues (F7d)."""
 
 
+class NotFound(SourceError):
+    """HTTP 404: the resource is gone, e.g. a company left its ATS board."""
+
+
 class BudgetExceeded(SourceError):
     """The time budget of the current company ran out; says nothing about the source."""
 

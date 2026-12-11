@@ -9,7 +9,7 @@ from urllib.robotparser import RobotFileParser
 
 import httpx
 
-from applify.sources.base import BudgetExceeded, SourceError
+from applify.sources.base import BudgetExceeded, NotFound, SourceError
 
 USER_AGENT = "Applify/0.1 (personal job search assistant)"
 # Pages larger than this are not read (careers pages, sitemaps).
@@ -35,6 +35,11 @@ def join_url(base: str, href: str) -> str | None:
         return urljoin(base, href)
     except ValueError:
         return None
+
+
+def status_error(url: str, status: int) -> SourceError:
+    error = NotFound if status == httpx.codes.NOT_FOUND else SourceError
+    return error(f"{host_of(url)}: HTTP {status}")
 
 
 class PoliteClient:
@@ -110,7 +115,7 @@ class PoliteClient:
     def get_ok(self, url: str, **kwargs: Any) -> httpx.Response:
         response = self.request("GET", url, **kwargs)
         if response.status_code != httpx.codes.OK:
-            raise SourceError(f"{host_of(url)}: HTTP {response.status_code}")
+            raise status_error(url, response.status_code)
         return response
 
     def get_json(self, url: str, **kwargs: Any) -> Any:
@@ -129,7 +134,7 @@ class PoliteClient:
         if response.status_code == httpx.codes.NOT_MODIFIED:
             return None
         if response.status_code != httpx.codes.OK:
-            raise SourceError(f"{host_of(url)}: HTTP {response.status_code}")
+            raise status_error(url, response.status_code)
         return response
 
     def allowed(self, url: str) -> bool:

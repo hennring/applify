@@ -1,6 +1,7 @@
 """Find a company's careers page and its ATS (§5.1 "Erkennung"), once per company."""
 
 import re
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from urllib.parse import urljoin, urlsplit
@@ -8,7 +9,7 @@ from urllib.parse import urljoin, urlsplit
 from applify.db.models import Company
 from applify.services.companies import registered_domain, same_company
 from applify.services.normalize import normalize_company
-from applify.sources.ats import ADAPTERS, PROBE_ORDER, find_ats
+from applify.sources.ats import ADAPTERS, PROBE_ORDER, board_key, find_ats
 from applify.sources.base import SourceError
 from applify.sources.http import PoliteClient, join_url
 from applify.sources.jsonld import JOB_PATH, job_links, job_postings, sitemap_job_urls
@@ -35,7 +36,7 @@ def _site(url: str) -> str:
     return f"{parts.scheme}://{parts.netloc}/"
 
 
-def career_links(html: str, base: str) -> list[str]:
+def career_links(html: str, base: str, dead: Collection[str] = ()) -> list[str]:
     """Links on a homepage that lead to careers pages, same site or an ATS board."""
     host = registered_domain(urlsplit(base).netloc)
     links: dict[str, None] = {}
@@ -44,7 +45,7 @@ def career_links(html: str, base: str) -> list[str]:
         label = re.sub(r"<[^>]+>", " ", text)
         if url is None or not url.startswith("http"):
             continue
-        if find_ats(url) or (
+        if find_ats(url, dead) or (
             registered_domain(urlsplit(url).netloc) == host
             and (CAREER_WORDS.search(urlsplit(url).path) or CAREER_WORDS.search(label))
         ):
@@ -52,11 +53,30 @@ def career_links(html: str, base: str) -> list[str]:
     return list(links)
 
 
-def _inspect(client: PoliteClient, url: str) -> tuple[Detection | None, str]:
+def dead_boards(company: Company) -> set[str]:
+    """ATS boards the company had that no longer exist ("type:token")."""
+    return set((company.hints or {}).get("dead_boards") or [])
+
+
+def forget_board(company: Company) -> None:
+    """The company left its ATS board (HTTP 404): detect again in the next run, skipping it."""
+    hints = dict(company.hints or {})
+    dead = dead_boards(company) | {board_key(company.ats_type, company.ats_token)}
+    hints["dead_boards"] = sorted(dead)
+    company.hints = hints
+    if company.careers_url and find_ats(company.careers_url):
+        company.careers_url = None
+    company.ats_type, company.ats_token, company.etag = "unknown", None, None
+    company.detection_status = "pending"
+
+
+def _inspect(
+    client: PoliteClient, url: str, dead: Collection[str] = ()
+) -> tuple[Detection | None, str]:
     """ATS or JSON-LD on one page; returns the page text for further links."""
     page = client.get_page(url)
     final = str(page.url)
-    if hit := find_ats(final) or find_ats(page.text):
+    if hit := find_ats(final, dead) or find_ats(page.text, dead):
         return Detection(hit[0], hit[1], final), page.text
     if job_postings(page.text):
         return Detection("jsonld", None, final), page.text
@@ -79,15 +99,20 @@ def probe(client: PoliteClient, company: Company) -> Detection | None:
                 name = ADAPTERS[ats_type].probe(client, slug)
             except (SourceError, ValueError):
                 continue
-            if name and same_company(name, company.name):
+            if (
+                name
+                and same_company(name, company.name)
+                and board_key(ats_type, slug) not in dead_boards(company)
+            ):
                 return Detection(ats_type, slug)
     return None
 
 
 def detect(client: PoliteClient, company: Company, *, guess: bool = True) -> Detection:
+    dead = dead_boards(company)
     leads = [company.careers_url, company.website, *((company.hints or {}).get("urls") or [])]
     for url in filter(None, leads):
-        if hit := find_ats(url):
+        if hit := find_ats(url, dead):
             return Detection(hit[0], hit[1], url if "://" in url else None)
 
     errors: list[str] = []
@@ -103,24 +128,24 @@ def detect(client: PoliteClient, company: Company, *, guess: bool = True) -> Det
     for start in pages:
         start = start if start.startswith("http") else f"https://{start}"
         try:
-            found, html = _inspect(client, start)
+            found, html = _inspect(client, start, dead)
         except SourceError as exc:
             errors.append(str(exc))
             continue
         seen.add(start)
         if found:
             return found
-        candidates = career_links(html, start)[:MAX_CAREER_PAGES]
+        candidates = career_links(html, start, dead)[:MAX_CAREER_PAGES]
         if not candidates and start == company.website:
             candidates = [urljoin(_site(start), p) for p in TYPICAL_PATHS]
         for url in candidates:
             if url in seen:
                 continue
             seen.add(url)
-            if hit := find_ats(url):
+            if hit := find_ats(url, dead):
                 return Detection(hit[0], hit[1], url)
             try:
-                found, career_html = _inspect(client, url)
+                found, career_html = _inspect(client, url, dead)
             except SourceError:
                 continue
             if found:

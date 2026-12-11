@@ -6,14 +6,15 @@ A posting's external id is prefixed with the company token, so ids stay unique p
 
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from html import unescape
 from typing import Any, ClassVar, Protocol
 
-from applify.sources.base import BudgetExceeded, JobPosting, SourceError
+from applify.sources.base import BudgetExceeded, JobPosting, NotFound, SourceError
 from applify.sources.html_text import html_to_text
-from applify.sources.http import PoliteClient
+from applify.sources.http import PoliteClient, status_error
 
 MIN_FULL_TEXT = 200
 
@@ -132,8 +133,8 @@ class Personio:
             try:
                 response = _fetch(client, self._url(feed.token, domain), feed)
                 break
-            except SourceError as exc:
-                if "404" not in str(exc) or domain == self.DOMAINS[-1]:
+            except NotFound:
+                if domain == self.DOMAINS[-1]:
                     raise
         if response is None:
             return []
@@ -432,7 +433,7 @@ class Workday:
                     },
                 )
                 if response.status_code != 200:
-                    raise SourceError(f"Workday {feed.token}: HTTP {response.status_code}")
+                    raise status_error(f"{api}/jobs", response.status_code)
                 data = response.json()
                 items = data.get("jobPostings") or []
                 for item in items:
@@ -536,20 +537,33 @@ NOT_TOKENS = frozenset(
         "assets",
         "cdn",
         "widget",
+        # Recruitee's tracking host, embedded on careers pages of its customers.
+        "careers-analytics",
     ]
 )
 
 
-def find_ats(text: str) -> tuple[str, str] | None:
-    """The first ATS board referenced in a URL or page source."""
+def find_ats(text: str, skip: Collection[str] = ()) -> tuple[str, str] | None:
+    """The first ATS board referenced in a URL or page source, except those in `skip`.
+
+    `skip` holds boards as "type:token", e.g. ones that no longer exist.
+    """
     for ats_type, pattern in ATS_PATTERNS:
         for match in pattern.finditer(text):
             groups = [g for g in match.groups() if g]
             if ats_type == "workday":
                 if len(groups) == 3 and groups[2].lower() not in NOT_TOKENS:
-                    return ats_type, "/".join(groups)
+                    hit = ats_type, "/".join(groups)
+                    if board_key(*hit) not in skip:
+                        return hit
                 continue
             if groups and groups[0].lower() not in NOT_TOKENS:
                 token = groups[0]
-                return ats_type, token.lower() if ats_type in ("personio", "recruitee") else token
+                token = token.lower() if ats_type in ("personio", "recruitee") else token
+                if board_key(ats_type, token) not in skip:
+                    return ats_type, token
     return None
+
+
+def board_key(ats_type: str, token: str | None) -> str:
+    return f"{ats_type}:{token}"
