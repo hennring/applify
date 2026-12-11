@@ -166,7 +166,7 @@ class JobSource(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), index=True)
     source: Mapped[str] = mapped_column(String(30))  # ba / adzuna / ats:personio / ...
-    external_id: Mapped[str] = mapped_column(String(200))
+    external_id: Mapped[str] = mapped_column(String(1000))
     url: Mapped[str] = mapped_column(String(1000), server_default="")
     raw: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
     fetched_at: Mapped[datetime] = mapped_column(server_default=func.now())
@@ -309,7 +309,7 @@ class JobSighting(Base):
     run_id: Mapped[int | None] = mapped_column(index=True)
     seen_at: Mapped[datetime] = mapped_column(server_default=func.now(), index=True)
     source: Mapped[str] = mapped_column(String(30))
-    external_id: Mapped[str] = mapped_column(String(200))
+    external_id: Mapped[str] = mapped_column(String(1000))
     # The job the posting belonged to when seen; dedup merges may change it later.
     job_id: Mapped[int | None] = mapped_column(index=True)
     content_hash: Mapped[str] = mapped_column(String(64))
@@ -327,7 +327,7 @@ class JobVersion(Base):
 
     content_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
     source: Mapped[str] = mapped_column(String(30))
-    external_id: Mapped[str] = mapped_column(String(200))
+    external_id: Mapped[str] = mapped_column(String(1000))
     job_id: Mapped[int | None]
     title: Mapped[str] = mapped_column(Text)
     company: Mapped[str] = mapped_column(Text)
