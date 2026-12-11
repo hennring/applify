@@ -7,7 +7,7 @@ from applify.sources.adzuna import AdzunaSource
 from applify.sources.arbeitnow import ArbeitnowSource
 from applify.sources.base import SearchQuery
 from applify.sources.html_text import html_to_text
-from applify.sources.service_bund import FEED_URL, ServiceBundSource, parse_feed
+from applify.sources.service_bund import EXPORT_URL, ServiceBundSource, parse_export
 from tests.conftest import FIXTURES, FakeWeb
 
 FEEDS = FIXTURES / "feeds"
@@ -73,25 +73,25 @@ def test_adzuna_search_maps_postings_and_ignores_predicted_salaries(web: FakeWeb
     assert (second.salary_min, second.salary_max) == (None, None)
 
 
-def test_service_bund_feed() -> None:
-    postings = parse_feed((FEEDS / "service_bund.xml").read_bytes())
+def test_service_bund_export() -> None:
+    postings = parse_export(json.loads((FEEDS / "service_bund.json").read_text(encoding="utf-8")))
 
     assert len(postings) == 3
     first = postings[0]
     assert first.source == "service_bund"
-    assert first.external_id == "6676869"
-    assert first.company == "Technische Informationsbibliothek (TIB)"
-    assert first.location_raw == "30167 Hannover"
-    assert "#" not in first.url
+    assert first.external_id.startswith("wissenschaftlicher-mitarbeiterin-m-w-d")
+    assert first.url.startswith("https://service.bund.de/stellenangebote/stellenangebote-detail/")
+    assert first.company == "Universität Bielefeld"
+    assert first.location_raw == "Bielefeld"
     assert first.posted_at is not None and first.posted_at.tzinfo is not None
-    assert not first.has_full_text
-    assert postings[2].company == "Humboldt-Universität zu Berlin"
+    assert first.raw["deadline"] == "2027-01-07T23:59:59+01:00"
+    assert first.has_full_text and "<" not in first.description
+    assert postings[2].company == "Bundesamt für das Personalmanagement der Bundeswehr"
 
 
 def test_service_bund_searches_by_term(web: FakeWeb) -> None:
-    web.add(FEED_URL, (FEEDS / "service_bund.xml").read_bytes())
+    web.add(EXPORT_URL, json.loads((FEEDS / "service_bund.json").read_text(encoding="utf-8")))
     source = ServiceBundSource(web.client())
 
     assert len(source.search(SearchQuery("Softwareentwickler", None, 0))) == 3
-    params = web.requests[0].url.params
-    assert (params["templateQueryString"], params["jobsrss"]) == ("Softwareentwickler", "true")
+    assert web.requests[0].url.params["q"] == "Softwareentwickler"

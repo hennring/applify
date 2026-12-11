@@ -42,7 +42,7 @@ Fullstack-Webentwickler, 2,5 Jahre Erfahrung · Orte: Leipzig, Dresden, Berlin, 
 - F7 Quelle **Karriereseiten**: Stellen werden direkt von den Karriereseiten der Firmen auf einer **Firmen-Watchlist** abgerufen – über öffentliche Feeds der Bewerbermanagement-Systeme (ATS: Personio, Greenhouse, Lever, Recruitee, SmartRecruiters, Workday) oder generisch über eingebettetes `schema.org/JobPosting` (JSON-LD), wobei Stellen-URLs zusätzlich über die `sitemap.xml` gefunden werden.
 - F7a **Firmen-Watchlist**: füllt sich automatisch (Status `Kandidat`) mit Firmen aus allen Stellen-Treffern, aus **GitHub-Organisationen** mit Standort in den Profil-Orten und aus **Wikidata** (Unternehmen mit Sitz in den Profil-Orten). Der Nutzer kann Karriere-URLs manuell hinzufügen. Das ATS wird automatisch erkannt. Firmen lassen sich `beobachten` oder `ignorieren`.
 - F7b Quelle **Aggregator-APIs**: Adzuna und Arbeitnow für zusätzliche Breite.
-- F7c Quelle **öffentlicher Dienst**: Stellenangebote von service.bund.de per RSS.
+- F7c Quelle **öffentlicher Dienst**: Stellenangebote von service.bund.de per JSON-Export.
 - F7d Alle Quellen sind einzeln **aktivier-/deaktivierbar**; pro Lauf zeigt das UI je Quelle: gefundene, neue, duplizierte Stellen und Fehler.
 - F8 Stellen ohne Volltext (z. B. BA ohne Detailtext, Aggregator-Snippet) werden als **„nur Kurzinfo“** markiert. Auf der Detailseite kann der Nutzer den Anzeigentext manuell einfügen → Stelle wird neu bewertet.
 - F9 **Deduplizierung**: Dieselbe Stelle aus mehreren Quellen wird zu einem Eintrag zusammengeführt (alle Quellen-Links bleiben erhalten).
@@ -249,7 +249,7 @@ applify/
 
 | Stufe | Stellenquellen | Firmen-Discovery |
 |---|---|---|
-| **MVP** | BA · Adzuna · Arbeitnow · service.bund.de (RSS) · ATS: Personio, Greenhouse, Lever, Recruitee, SmartRecruiters, Workday · JSON-LD + Sitemap | aus Stellen-Treffern · GitHub-Organisationen · Wikidata · manuell |
+| **MVP** | BA · Adzuna · Arbeitnow · service.bund.de (JSON-Export) · ATS: Personio, Greenhouse, Lever, Recruitee, SmartRecruiters, Workday · JSON-LD + Sitemap | aus Stellen-Treffern · GitHub-Organisationen · Wikidata · manuell |
 | **Stufe 2** (direkt nach MVP) | Remote-Jobbörsen mit API/RSS (Remotive, RemoteOK mit Quellenangabe, We Work Remotely, Himalayas) · Berlin Startup Jobs (RSS) · HN „Who is hiring?“ (HN-/Algolia-API, LLM strukturiert den Freitext) · ATS: Ashby, Teamtailor, Join, Workable, softgarden, d.vinci, rexx, SuccessFactors · Interamt, Karriereportale Sachsen/Berlin/Hamburg · LLM-Fallback für Karriereseiten ohne Struktur · Jooble, Careerjet (Partner-Registrierung) | OpenStreetMap (Overpass-API, z. B. `office=it`/`office=company` mit `website`) |
 | **Später** | Browser-Erweiterung für Portal-Anzeigen | Websuche-API (z. B. `site:jobs.personio.de <Stadt>`) |
 | **Ausgeschlossen** | StepStone, Indeed, LinkedIn, XING, Glassdoor, Monster, Google for Jobs (D6) | – |
@@ -270,7 +270,7 @@ Die Reihenfolge innerhalb von Stufe 2 richtet sich nach den verpassten Stellen d
 |---|---|
 | Arbeitnow | `GET https://www.arbeitnow.com/api/job-board-api?page=N` → 200, 300 Stellen pro Seite, `description` als HTML (escaped), Felder `remote`, `location`, `tags`, `created_at`. Nutzungsbedingung: „free public API, please do not abuse“, Rücklink erwünscht. |
 | Adzuna | Ohne Key 400 (erwartet) – Key beantragen. |
-| service.bund.de | M2 nicht erreichbar; **M4 (22.10.2026):** RSS über das Suchformular mit `jobsrss=true` und `templateQueryString=<Begriff>` → 200, bis 100 Einträge. Der Begriff filtert, die Ortsparameter nicht → lokaler Vorfilter. Einträge enthalten nur Arbeitgeber, PLZ/Ort und Frist; die Detailseiten haben kein JSON-LD → Kurzinfo. |
+| service.bund.de | M2 nicht erreichbar; **M4 (22.10.2026):** RSS über das Suchformular mit `jobsrss=true` und `templateQueryString=<Begriff>` → 200, bis 100 Einträge. Der Begriff filtert, die Ortsparameter nicht → lokaler Vorfilter. Einträge enthalten nur Arbeitgeber, PLZ/Ort und Frist; die Detailseiten haben kein JSON-LD → Kurzinfo. **09.12.2026:** Relaunch (TYPO3) – alte Such-URL 404, robots.txt sperrt `/stellenangebote`. Neu: `https://service.bund.de/export/job.json?q=<Begriff>` (verlinkt unter „Job-Alarm“), ohne Seitenlimit, mit Volltext, Arbeitgeber, Arbeitgeber-Ort und Frist → Volltext statt Kurzinfo; Ort weiter lokal vorgefiltert. |
 | Greenhouse | `boards-api.greenhouse.io/v1/boards/{token}/jobs` → 200 (gitlab, n26, celonis). |
 | Lever | `api.lever.co/v0/postings/{token}?mode=json` → 200 (spotify, palantir), Volltext als `descriptionPlain`. |
 | Personio | `{token}.jobs.personio.de/xml` → 200 (chrono24, 1komma5grad); falsche Tokens → 404 – Token muss aus der Karriereseite erkannt werden. |
